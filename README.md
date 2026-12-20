@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CareerLens: Resume Analyzer & Career Recommendation System
 
-## Getting Started
+A web app that analyzes a resume and recommends career paths that match the candidate's skills.
+Everything runs in the browser: the resume is never uploaded to a server.
 
-First, run the development server:
+## Features
+
+- **Resume upload**: PDF, DOCX or TXT (drag and drop), or paste the text directly.
+- **Resume score (0–100)** with a breakdown:
+  contact details, structure and sections, skills, impact (action verbs and quantified results),
+  length and formatting, and language (clichés, first-person pronouns).
+- **Information extraction**: name, email, phone, LinkedIn, GitHub/portfolio, sections, estimated years of experience and career level.
+- **Skill detection**: a taxonomy of skills (with aliases) across 10 categories, from programming and data to marketing, finance and soft skills.
+- **Improvement suggestions**, ranked high, medium or low priority.
+- **Career recommendations**: 28 career paths scored by how well the resume's skills cover each role's core and bonus skills,
+  with the skills to learn next and a link to a free learning roadmap.
+- **Job description matching**: paste a job posting to get a match score plus missing skills and keywords.
+- **Save as PDF**: print-friendly report.
+
+## Tech stack
+
+- Next.js 16 (App Router) + React 19 + TypeScript
+- Tailwind CSS 4
+- `pdfjs-dist` for PDF text extraction, `mammoth` for DOCX
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/                    Next.js layout and page
+  components/
+    ResumeAnalyzer.tsx    Upload UI and results report
+  lib/
+    parse.ts              Extracts text from PDF / DOCX / TXT
+    skills.ts             Skills taxonomy and skill extraction
+    careers.ts            Career paths with core and bonus skills
+    analyze.ts            Scoring, suggestions, career matching, job matching
+    sample.ts             Sample resume for the demo button
+scripts/
+  copy-pdf-worker.mjs     Copies the pdf.js worker into /public
+```
 
-## Learn More
+## How it works
 
-To learn more about Next.js, take a look at the following resources:
+1. **Text extraction**: the file is read in the browser and converted to plain text.
+2. **Parsing**: regular expressions find contact details, section headings and date ranges
+   (overlapping jobs are merged to estimate experience).
+3. **Skill extraction**: each skill and its aliases are matched with word-boundary rules
+   (short terms such as "C", "R" and "Go" use stricter rules to avoid false matches).
+4. **Scoring**: six weighted criteria add up to 100.
+5. **Career matching**: for each career, `match = 80% × (core skills covered) + 20% × (bonus skills covered)`,
+   where knowing about half of the bonus skills earns the full 20%.
+6. **Job matching**: `75%` skill overlap + `25%` overlap of the posting's most frequent keywords.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Extending
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Add skills in `src/lib/skills.ts` (name, category, aliases).
+- Add careers in `src/lib/careers.ts`, using skill names that exist in the taxonomy.
